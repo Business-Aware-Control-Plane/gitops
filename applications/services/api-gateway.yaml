@@ -12,6 +12,10 @@ spec:
     helm:
       valueFiles:
         - ../../clusters/development/values/applications/api-gateway.yaml
+        # INFRA-HB-01 phase 2: permanent overlay slot the control-plane repo
+        # writes to via PR. Starts as a no-op (replicaCount: 1, same as
+        # base) — see that file's own header comment.
+        - ../../clusters/development/values/applications/api-gateway-control-plane.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: rideshare

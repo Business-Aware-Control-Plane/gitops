@@ -1,0 +1,14 @@
+# INFRA-HB-01 phase 2 — control-plane's own overlay slot.
+#
+# Wired as a permanent second valueFiles entry on api-gateway's Application
+# (applications/services/api-gateway.yaml), unlike the condition-*.yaml
+# overlays which are added/removed by hand per experiment. The
+# control-plane repo's GitOps Generator (pkg/gitops) only ever rewrites
+# THIS file's replicaCount and opens a PR — it never edits the Application
+# resource itself, which keeps its blast radius to one values file.
+#
+# Baseline content below (replicaCount: 1, matching the base values file)
+# is a deliberate no-op: with this value, the overlay changes nothing
+# versus not having it at all. A control-plane decision overwrites this
+# number; a revert sets it back to 1.
+replicaCount: 1
