@@ -65,20 +65,20 @@ Since development and production run in dedicated, separate Kubernetes clusters,
 
 ## Quick Start (Automated Lifecycle Script)
 
-You can manage the entire local cluster lifecycle (creation, shutdown, ArgoCD setup, secret injection, image builds, and bootstrap) using the master `./cluster.sh` script in the root directory:
+You can manage the entire local cluster lifecycle (creation, shutdown, ArgoCD setup, secret injection, image builds, and bootstrap) using `scripts/cluster.sh` in the FYP workspace root (one level above this repo). It reads the Stripe and MongoDB secrets from `scripts/.env`, which is untracked: copy `scripts/.env.example` to `scripts/.env` and fill it in first.
 
 ```bash
 # Start/Create cluster, install ArgoCD, inject secrets, build & deploy all services
-./cluster.sh start
+../scripts/cluster.sh start
 
 # Check status of cluster, pods, and ArgoCD applications
-./cluster.sh status
+../scripts/cluster.sh status
 
 # Gracefully stop the cluster when not developing (frees up RAM & CPU)
-./cluster.sh stop
+../scripts/cluster.sh stop
 
 # Restart cluster and re-sync all services
-./cluster.sh restart
+../scripts/cluster.sh restart
 ```
 
 ---
