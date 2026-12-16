@@ -31,3 +31,7 @@ env:
       configMapKeyRef:
         name: trip-service-config
         key: JAEGER_ENDPOINT
+  # Local route stub instead of the public OSRM demo server, so evaluation
+  # runs don't depend on the internet (code review G11).
+  - name: OSRM_API
+    value: "http://route-stub.rideshare.svc.cluster.local"

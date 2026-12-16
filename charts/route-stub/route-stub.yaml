@@ -1,0 +1,77 @@
+# route-stub: a local stand-in for the public OSRM demo server that
+# trip-service calls on every /trip/preview (OSRM_API). Evaluation runs
+# measured the internet and a shared public server instead of the cluster:
+# when the host's connection dropped on 2026-12-16, 65-84% of ride previews
+# timed out (code review G11). This returns one fixed route for any
+# /route/v1/... request, in the response shape trip-service parses
+# (routes[0].distance, .duration, .geometry.coordinates), so previews are
+# fast, deterministic and need no internet. Every ride gets the same route
+# and fare; routes are not real road geometry.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: route-stub
+  namespace: rideshare
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location /route/ {
+        default_type application/json;
+        return 200 '{"code":"Ok","routes":[{"distance":5200,"duration":720,"geometry":{"type":"LineString","coordinates":[[79.8612,6.9271],[79.8650,6.9200],[79.8700,6.9150]]}}]}';
+      }
+      location = /healthz { return 200 'ok'; }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: route-stub
+  namespace: rideshare
+  labels:
+    app: route-stub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: route-stub
+  template:
+    metadata:
+      labels:
+        app: route-stub
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+      volumes:
+        - name: conf
+          configMap:
+            name: route-stub
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: route-stub
+  namespace: rideshare
+spec:
+  selector:
+    app: route-stub
+  ports:
+    - port: 80
+      targetPort: 80
